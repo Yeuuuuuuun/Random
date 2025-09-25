@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>뽑기 시스템</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            max-width: 600px;
+            width: 100%;
+            text-align: center;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .number-selection {
+            margin-bottom: 30px;
+        }
+
+        .number-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .number-btn {
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(45deg, #ff6b6b, #ff8e53);
+            color: white;
+            font-weight: bold;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            transform: translateY(0);
+        }
+
+        .number-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(255, 107, 107, 0.4);
+        }
+
+        .number-btn.selected {
+            background: linear-gradient(45deg, #4ecdc4, #44a08d);
+            transform: scale(1.1);
+        }
+
+        .selected-number {
+            margin: 20px 0;
+            padding: 15px;
+            background: linear-gradient(45deg, #f093fb, #f5576c);
+            border-radius: 10px;
+            color: white;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .gacha-btn {
+            padding: 20px 40px;
+            font-size: 24px;
+            font-weight: bold;
+            border: none;
+            border-radius: 15px;
+            background: linear-gradient(45deg, #ffecd2, #fcb69f);
+            color: #333;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 20px 0;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+        }
+
+        .gacha-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 35px rgba(0,0,0,0.3);
+        }
+
+        .gacha-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .animation-container {
+            margin: 30px 0;
+            height: 200px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        .gacha-box {
+            width: 120px;
+            height: 120px;
+            background: linear-gradient(45deg, #ff9a9e, #fecfef);
+            border-radius: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 24px;
+            color: white;
+            opacity: 0;
+            transform: scale(0);
+            transition: all 0.5s ease;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .gacha-box.show {
+            opacity: 1;
+            transform: scale(1);
+            animation: bounce 0.6s ease;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 53%, 80%, 100% {
+                transform: scale(1);
+            }
+            40%, 43% {
+                transform: scale(1.1);
+            }
+            70% {
+                transform: scale(1.05);
+            }
+        }
+
+        @keyframes sparkle {
+            0% { opacity: 0; transform: scale(0) rotate(0deg); }
+            50% { opacity: 1; transform: scale(1) rotate(180deg); }
+            100% { opacity: 0; transform: scale(0) rotate(360deg); }
+        }
+
+        .sparkle {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: gold;
+            border-radius: 50%;
+            animation: sparkle 1s ease-out;
+        }
+
+        .result {
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 15px;
+            font-size: 20px;
+            font-weight: bold;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.5s ease;
+        }
+
+        .result.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .result.grade-1 {
+            background: linear-gradient(45deg, #ffd700, #ffed4e);
+            color: #333;
+            box-shadow: 0 0 30px rgba(255, 215, 0, 0.5);
+        }
+
+        .result.grade-2 {
+            background: linear-gradient(45deg, #c0c0c0, #e8e8e8);
+            color: #333;
+            box-shadow: 0 0 20px rgba(192, 192, 192, 0.5);
+        }
+
+        .result.grade-3 {
+            background: linear-gradient(45deg, #cd7f32, #daa520);
+            color: white;
+            box-shadow: 0 0 20px rgba(205, 127, 50, 0.5);
+        }
+
+        .result.grade-4 {
+            background: linear-gradient(45deg, #4facfe, #00f2fe);
+            color: white;
+            box-shadow: 0 0 15px rgba(79, 172, 254, 0.5);
+        }
+
+        .result.grade-5 {
+            background: linear-gradient(45deg, #43e97b, #38f9d7);
+            color: white;
+            box-shadow: 0 0 15px rgba(67, 233, 123, 0.5);
+        }
+
+        .result.grade-6 {
+            background: linear-gradient(45deg, #a8edea, #fed6e3);
+            color: #333;
+            box-shadow: 0 0 10px rgba(168, 237, 234, 0.5);
+        }
+
+        .result.grade-7 {
+            background: linear-gradient(45deg, #666, #999);
+            color: white;
+            box-shadow: 0 0 10px rgba(102, 102, 102, 0.5);
+        }
+
+        .result.grade-8 {
+            background: linear-gradient(45deg, #ff7675, #fd79a8);
+            color: white;
+            box-shadow: 0 0 15px rgba(255, 118, 117, 0.5);
+        }
+
+        .result.grade-9 {
+            background: linear-gradient(45deg, #74b9ff, #0984e3);
+            color: white;
+            box-shadow: 0 0 15px rgba(116, 185, 255, 0.5);
+        }
+
+        .result.grade-10 {
+            background: linear-gradient(45deg, #fd79a8, #fdcb6e);
+            color: white;
+            box-shadow: 0 0 10px rgba(253, 121, 168, 0.5);
+        }
+
+        .statistics {
+            margin-top: 30px;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.05);
+            border-radius: 15px;
+        }
+
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            margin: 5px 0;
+            font-size: 14px;
+        }
+
+        .probability-info {
+            margin-top: 20px;
+            font-size: 12px;
+            color: #666;
+            text-align: left;
+        }
+
+        .history-section {
+            margin-top: 30px;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.05);
+            border-radius: 15px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .history-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(0,0,0,0.1);
+            font-size: 14px;
+        }
+
+        .history-item:last-child {
+            border-bottom: none;
+        }
+
+        .history-number {
+            font-weight: bold;
+            color: #333;
+            min-width: 50px;
+        }
+
+        .history-grade {
+            padding: 4px 8px;
+            border-radius: 12px;
+            color: white;
+            font-weight: bold;
+            min-width: 60px;
+            text-align: center;
+            font-size: 12px;
+        }
+
+        .history-grade.grade-1 { background: linear-gradient(45deg, #ffd700, #ffed4e); color: #333; }
+        .history-grade.grade-2 { background: linear-gradient(45deg, #c0c0c0, #e8e8e8); color: #333; }
+        .history-grade.grade-3 { background: linear-gradient(45deg, #cd7f32, #daa520); }
+        .history-grade.grade-4 { background: linear-gradient(45deg, #4facfe, #00f2fe); }
+        .history-grade.grade-5 { background: linear-gradient(45deg, #43e97b, #38f9d7); }
+        .history-grade.grade-6 { background: linear-gradient(45deg, #a8edea, #fed6e3); color: #333; }
+        .history-grade.grade-7 { background: linear-gradient(45deg, #666, #999); }
+        .history-grade.grade-8 { background: linear-gradient(45deg, #ff7675, #fd79a8); }
+        .history-grade.grade-9 { background: linear-gradient(45deg, #74b9ff, #0984e3); }
+        .history-grade.grade-10 { background: linear-gradient(45deg, #fd79a8, #fdcb6e); }
+
+        .history-time {
+            font-size: 11px;
+            color: #666;
+            min-width: 80px;
+        }
+
+        .clear-history {
+            margin-top: 15px;
+            padding: 8px 16px;
+            background: linear-gradient(45deg, #ff6b6b, #ff8e53);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .clear-history:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(255, 107, 107, 0.4);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎰 뽑기 시스템</h1>
+        
+        <div class="number-selection">
+            <h3>번호를 선택하세요</h3>
+            <div class="number-grid">
+                <button class="number-btn" data-number="1">1</button>
+                <button class="number-btn" data-number="2">2</button>
+                <button class="number-btn" data-number="4">4</button>
+                <button class="number-btn" data-number="5">5</button>
+                <button class="number-btn" data-number="6">6</button>
+                <button class="number-btn" data-number="7">7</button>
+                <button class="number-btn" data-number="8">8</button>
+                <button class="number-btn" data-number="10">10</button>
+                <button class="number-btn" data-number="51">51</button>
+                <button class="number-btn" data-number="52">52</button>
+                <button class="number-btn" data-number="53">53</button>
+                <button class="number-btn" data-number="54">54</button>
+                <button class="number-btn" data-number="55">55</button>
+                <button class="number-btn" data-number="56">56</button>
+                <button class="number-btn" data-number="57">57</button>
+                <button class="number-btn" data-number="58">58</button>
+                <button class="number-btn" data-number="59">59</button>
+                <button class="number-btn" data-number="60">60</button>
+            </div>
+            
+            <div class="selected-number" id="selectedNumber">
+                선택된 번호: 없음
+            </div>
+        </div>
+
+        <button class="gacha-btn" id="gachaBtn" disabled>뽑기 실행!</button>
+
+        <div class="animation-container">
+            <div class="gacha-box" id="gachaBox">?</div>
+        </div>
+
+        <div class="result" id="result"></div>
+
+        <div class="statistics">
+            <h4>뽑기 통계</h4>
+            <div class="stat-row">
+                <span>총 뽑기 횟수:</span>
+                <span id="totalCount">0</span>
+            </div>
+
+            <div class="stat-row">
+                <span>5등 (25%):</span>
+                <span id="grade5Count">0</span>
+            </div>
+            <div class="stat-row">
+                <span>6등 (54.9%):</span>
+                <span id="grade6Count">0</span>
+            </div>
+        </div>
+
+        <div class="history-section">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                <h4>당첨 내역</h4>
+                <button class="clear-history" onclick="clearHistory()">내역 삭제</button>
+            </div>
+            <div id="historyList">
+                <div style="text-align: center; color: #666; font-size: 14px;">
+                    아직 뽑기 내역이 없습니다.
+                </div>
+            </div>
+        </div>
+
+        <div class="probability-info">
+            <strong>확률 정보:</strong><br>
+            1등: 1% | 2등: 2% | 3등: 3% | 4등: 5% | 5등: 18% | 6등: 20% | 7등(꽝): 30% | 8등: 10% | 9등: 6% | 10등: 5%
+        </div>
+    </div>
+
+    <script>
+        let selectedNumber = null;
+        let statistics = {
+            total: 0,
+            grade1: 0,
+            grade2: 0,
+            grade3: 0,
+            grade4: 0,
+            grade5: 0,
+            grade6: 0,
+            grade7: 0,
+            grade8: 0,
+            grade9: 0,
+            grade10: 0
+        };
+        let history = [];
+
+        // 로컬 스토리지에서 데이터 불러오기
+        function loadData() {
+            const savedStats = localStorage.getItem('gachaStatistics');
+            const savedHistory = localStorage.getItem('gachaHistory');
+            
+            if (savedStats) {
+                statistics = JSON.parse(savedStats);
+                updateStatisticsDisplay();
+            }
+            
+            if (savedHistory) {
+                history = JSON.parse(savedHistory);
+                updateHistoryDisplay();
+            }
+        }
+
+        // 데이터 저장
+        function saveData() {
+            localStorage.setItem('gachaStatistics', JSON.stringify(statistics));
+            localStorage.setItem('gachaHistory', JSON.stringify(history));
+        }
+
+        // 통계 표시 업데이트
+        function updateStatisticsDisplay() {
+            document.getElementById('totalCount').textContent = statistics.total;
+            document.getElementById('grade1Count').textContent = statistics.grade1;
+            document.getElementById('grade2Count').textContent = statistics.grade2;
+            document.getElementById('grade3Count').textContent = statistics.grade3;
+            document.getElementById('grade4Count').textContent = statistics.grade4;
+            document.getElementById('grade5Count').textContent = statistics.grade5;
+            document.getElementById('grade6Count').textContent = statistics.grade6;
+            document.getElementById('grade7Count').textContent = statistics.grade7;
+            document.getElementById('grade8Count').textContent = statistics.grade8;
+            document.getElementById('grade9Count').textContent = statistics.grade9;
+            document.getElementById('grade10Count').textContent = statistics.grade10;
+        }
+
+        // 내역 표시 업데이트
+        function updateHistoryDisplay() {
+            const historyList = document.getElementById('historyList');
+            
+            if (history.length === 0) {
+                historyList.innerHTML = `
+                    <div style="text-align: center; color: #666; font-size: 14px;">
+                        아직 뽑기 내역이 없습니다.
+                    </div>
+                `;
+                return;
+            }
+
+            // 최신 순으로 정렬하여 표시
+            historyList.innerHTML = history
+                .slice()
+                .reverse()
+                .slice(0, 20) // 최근 20개만 표시
+                .map(item => {
+                    const gradeNames = {
+                        1: '1등',
+                        2: '2등', 
+                        3: '3등',
+                        4: '4등',
+                        5: '5등',
+                        6: '6등',
+                        7: '7등(꽝)',
+                        8: '8등',
+                        9: '9등',
+                        10: '10등'
+                    };
+                    
+                    return `
+                        <div class="history-item">
+                            <span class="history-number">번호 ${item.number}</span>
+                            <span class="history-grade grade-${item.grade}">${gradeNames[item.grade]}</span>
+                            <span class="history-time">${item.time}</span>
+                        </div>
+                    `;
+                }).join('');
+        }
+
+        // 내역 삭제
+        function clearHistory() {
+            if (confirm('정말로 모든 내역을 삭제하시겠습니까?')) {
+                history = [];
+                statistics = {
+                    total: 0,
+                    grade1: 0,
+                    grade2: 0,
+                    grade3: 0,
+                    grade4: 0,
+                    grade5: 0,
+                    grade6: 0,
+                    grade7: 0,
+                    grade8: 0,
+                    grade9: 0,
+                    grade10: 0
+                };
+                saveData();
+                updateStatisticsDisplay();
+                updateHistoryDisplay();
+            }
+        }
+
+        // 번호 선택 이벤트
+        document.querySelectorAll('.number-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                // 이전 선택 제거
+                document.querySelectorAll('.number-btn').forEach(b => b.classList.remove('selected'));
+                
+                // 현재 선택 추가
+                this.classList.add('selected');
+                selectedNumber = this.getAttribute('data-number');
+                
+                // 선택된 번호 표시
+                document.getElementById('selectedNumber').textContent = `선택된 번호: ${selectedNumber}`;
+                
+                // 뽑기 버튼 활성화
+                document.getElementById('gachaBtn').disabled = false;
+            });
+        });
+
+        // 뽑기 실행
+        function executeGacha() {
+            if (!selectedNumber) return;
+
+            const gachaBtn = document.getElementById('gachaBtn');
+            const gachaBox = document.getElementById('gachaBox');
+            const result = document.getElementById('result');
+
+            // 버튼 비활성화
+            gachaBtn.disabled = true;
+            result.classList.remove('show');
+            gachaBox.classList.remove('show');
+
+            // 애니메이션 시작
+            setTimeout(() => {
+                gachaBox.classList.add('show');
+                createSparkles();
+            }, 200);
+
+            // 뽑기 결과 계산
+            setTimeout(() => {
+                const random = Math.random() * 100;
+                let grade, message, emoji;
+
+                if (random < 1) {
+                    grade = 1;
+                    message = "🎊 대박! 1등 당첨! 🎊";
+                    emoji = "💎";
+                    statistics.grade1++;
+                } else if (random < 3) {
+                    grade = 2;
+                    message = "🎉 축하합니다! 2등 당첨! 🎉";
+                    emoji = "⭐";
+                    statistics.grade2++;
+                } else if (random < 6) {
+                    grade = 3;
+                    message = "👏 좋아요! 3등 당첨! 👏";
+                    emoji = "🥉";
+                    statistics.grade3++;
+                } else if (random < 11) {
+                    grade = 4;
+                    message = "😊 4등 당첨입니다! 😊";
+                    emoji = "🎁";
+                    statistics.grade4++;
+                } else if (random < 29) {
+                    grade = 5;
+                    message = "🙂 5등 당첨! 🙂";
+                    emoji = "🎈";
+                    statistics.grade5++;
+                } else if (random < 49) {
+                    grade = 6;
+                    message = "😄 6등 당첨! 😄";
+                    emoji = "🎀";
+                    statistics.grade6++;
+                } else if (random < 79) {
+                    grade = 7;
+                    message = "😅 꽝입니다! 다시 도전! 😅";
+                    emoji = "💥";
+                    statistics.grade7++;
+                } else if (random < 89) {
+                    grade = 8;
+                    message = "🤔 8등입니다. 🤔";
+                    emoji = "🎪";
+                    statistics.grade8++;
+                } else if (random < 95) {
+                    grade = 9;
+                    message = "😐 9등입니다. 😐";
+                    emoji = "🎭";
+                    statistics.grade9++;
+                } else {
+                    grade = 10;
+                    message = "😔 10등입니다. 😔";
+                    emoji = "🎨";
+                    statistics.grade10++;
+                }
+
+                statistics.total++;
+
+                // 내역에 추가
+                const now = new Date();
+                const timeString = `${now.getMonth()+1}/${now.getDate()} ${now.getHours()}:${now.getMinutes().toString().padStart(2, '0')}`;
+                
+                history.push({
+                    number: selectedNumber,
+                    grade: grade,
+                    time: timeString,
+                    timestamp: now.getTime()
+                });
+
+                // 결과 표시
+                gachaBox.textContent = emoji;
+                result.textContent = `번호 ${selectedNumber}: ${message}`;
+                result.className = `result grade-${grade} show`;
+                
+                // 통계 및 내역 업데이트
+                updateStatisticsDisplay();
+                updateHistoryDisplay();
+                saveData();
+
+                // 버튼 다시 활성화
+                gachaBtn.disabled = false;
+            }, 1500);
+        }
+
+        // 반짝이 효과 생성
+        function createSparkles() {
+            const container = document.querySelector('.animation-container');
+            for (let i = 0; i < 8; i++) {
+                setTimeout(() => {
+                    const sparkle = document.createElement('div');
+                    sparkle.className = 'sparkle';
+                    sparkle.style.left = Math.random() * 100 + '%';
+                    sparkle.style.top = Math.random() * 100 + '%';
+                    container.appendChild(sparkle);
+
+                    setTimeout(() => {
+                        sparkle.remove();
+                    }, 1000);
+                }, i * 100);
+            }
+        }
+
+        // 뽑기 버튼 이벤트
+        document.getElementById('gachaBtn').addEventListener('click', executeGacha);
+
+        // 초기화
+        loadData();
+    </script>
+</body>
+</html>

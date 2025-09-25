@@ -188,9 +188,10 @@
         }
 
         .result.grade-2 {
-            background: linear-gradient(45deg, #c0c0c0, #e8e8e8);
+            background: linear-gradient(45deg, #f8f9fa, #e9ecef);
             color: #333;
-            box-shadow: 0 0 20px rgba(192, 192, 192, 0.5);
+            box-shadow: 0 0 25px rgba(233, 236, 239, 0.7);
+            border: 2px solid silver;
         }
 
         .result.grade-3 {
@@ -218,27 +219,27 @@
         }
 
         .result.grade-7 {
-            background: linear-gradient(45deg, #666, #999);
+            background: linear-gradient(45deg, #8b8b8b, #555555);
             color: white;
-            box-shadow: 0 0 10px rgba(102, 102, 102, 0.5);
+            box-shadow: 0 0 10px rgba(139, 139, 139, 0.5);
         }
 
         .result.grade-8 {
-            background: linear-gradient(45deg, #ff7675, #fd79a8);
+            background: linear-gradient(45deg, #e74c3c, #c0392b);
             color: white;
-            box-shadow: 0 0 15px rgba(255, 118, 117, 0.5);
+            box-shadow: 0 0 15px rgba(231, 76, 60, 0.5);
         }
 
         .result.grade-9 {
-            background: linear-gradient(45deg, #74b9ff, #0984e3);
+            background: linear-gradient(45deg, #8e44ad, #71368a);
             color: white;
-            box-shadow: 0 0 15px rgba(116, 185, 255, 0.5);
+            box-shadow: 0 0 15px rgba(142, 68, 173, 0.5);
         }
 
         .result.grade-10 {
-            background: linear-gradient(45deg, #fd79a8, #fdcb6e);
+            background: linear-gradient(45deg, #2c3e50, #34495e);
             color: white;
-            box-shadow: 0 0 10px rgba(253, 121, 168, 0.5);
+            box-shadow: 0 0 10px rgba(44, 62, 80, 0.5);
         }
 
         .statistics {
@@ -301,15 +302,15 @@
         }
 
         .history-grade.grade-1 { background: linear-gradient(45deg, #ffd700, #ffed4e); color: #333; }
-        .history-grade.grade-2 { background: linear-gradient(45deg, #c0c0c0, #e8e8e8); color: #333; }
+        .history-grade.grade-2 { background: linear-gradient(45deg, #f8f9fa, #e9ecef); color: #333; border: 1px solid silver; }
         .history-grade.grade-3 { background: linear-gradient(45deg, #cd7f32, #daa520); }
         .history-grade.grade-4 { background: linear-gradient(45deg, #4facfe, #00f2fe); }
         .history-grade.grade-5 { background: linear-gradient(45deg, #43e97b, #38f9d7); }
         .history-grade.grade-6 { background: linear-gradient(45deg, #a8edea, #fed6e3); color: #333; }
-        .history-grade.grade-7 { background: linear-gradient(45deg, #666, #999); }
-        .history-grade.grade-8 { background: linear-gradient(45deg, #ff7675, #fd79a8); }
-        .history-grade.grade-9 { background: linear-gradient(45deg, #74b9ff, #0984e3); }
-        .history-grade.grade-10 { background: linear-gradient(45deg, #fd79a8, #fdcb6e); }
+        .history-grade.grade-7 { background: linear-gradient(45deg, #8b8b8b, #555555); }
+        .history-grade.grade-8 { background: linear-gradient(45deg, #e74c3c, #c0392b); }
+        .history-grade.grade-9 { background: linear-gradient(45deg, #8e44ad, #71368a); }
+        .history-grade.grade-10 { background: linear-gradient(45deg, #2c3e50, #34495e); }
 
         .history-time {
             font-size: 11px;
@@ -406,7 +407,7 @@
                 <span id="grade6Count">0</span>
             </div>
             <div class="stat-row">
-                <span>7등 꽝 (30%):</span>
+                <span>7등 (30%):</span>
                 <span id="grade7Count">0</span>
             </div>
             <div class="stat-row">
@@ -437,7 +438,7 @@
 
         <div class="probability-info">
             <strong>확률 정보:</strong><br>
-            1등: 1% | 2등: 2% | 3등: 3% | 4등: 5% | 5등: 18% | 6등: 20% | 7등(꽝): 30% | 8등: 10% | 9등: 6% | 10등: 5%
+            1등: 1% | 2등: 2% | 3등: 3% | 4등: 5% | 5등: 18% | 6등: 20% | 7등: 30% | 8등: 10% | 9등: 6% | 10등: 5%
         </div>
     </div>
 
@@ -521,7 +522,7 @@
                         4: '4등',
                         5: '5등',
                         6: '6등',
-                        7: '7등(꽝)',
+                        7: '7등',
                         8: '8등',
                         9: '9등',
                         10: '10등'
@@ -601,6 +602,7 @@
             setTimeout(() => {
                 const random = Math.random() * 100;
                 let grade, message, emoji;
+                let bonusMessage = "";
 
                 if (random < 1) {
                     grade = 1;
@@ -634,24 +636,30 @@
                     statistics.grade6++;
                 } else if (random < 79) {
                     grade = 7;
-                    message = "😅 꽝입니다! 다시 도전! 😅";
-                    emoji = "💥";
+                    message = "😔 7등입니다. 😔";
+                    emoji = "😞";
                     statistics.grade7++;
                 } else if (random < 89) {
                     grade = 8;
-                    message = "🤔 8등입니다. 🤔";
-                    emoji = "🎪";
+                    message = "😰 8등입니다. 😰";
+                    emoji = "💸";
                     statistics.grade8++;
                 } else if (random < 95) {
                     grade = 9;
-                    message = "😐 9등입니다. 😐";
-                    emoji = "🎭";
+                    message = "😱 9등입니다. 😱";
+                    emoji = "💀";
                     statistics.grade9++;
                 } else {
                     grade = 10;
-                    message = "😔 10등입니다. 😔";
-                    emoji = "🎨";
+                    message = "🎲 10등입니다. 🎲";
+                    emoji = "🎯";
                     statistics.grade10++;
+
+                    // 10등 특별 기능: 랜덤 번호 선택 (자신 제외)
+                    const availableNumbers = [1, 2, 4, 5, 6, 7, 8, 10, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60];
+                    const othersNumbers = availableNumbers.filter(num => num.toString() !== selectedNumber);
+                    const randomNumber = othersNumbers[Math.floor(Math.random() * othersNumbers.length)];
+                    bonusMessage = ` 번호 ${randomNumber}에게 +5뀨꺄!`;
                 }
 
                 statistics.total++;
@@ -669,7 +677,7 @@
 
                 // 결과 표시
                 gachaBox.textContent = emoji;
-                result.textContent = `번호 ${selectedNumber}: ${message}`;
+                result.textContent = `번호 ${selectedNumber}: ${message}${bonusMessage}`;
                 result.className = `result grade-${grade} show`;
                 
                 // 통계 및 내역 업데이트
